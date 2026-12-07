@@ -169,6 +169,25 @@ style(fig_scatter, "Income vs. lifetime spend by segment")
 st.caption("Note: this chart responds to Region and Segment only "
            "(the Customers table has no Category or Channel).")
 
+# ------------------------------------------------------------------ TODO (9/12): CHOROPLETH MAP
+# This code block creates a choropleth map 
+# of revenue per 1,000 residents by state.
+by_state = (
+    df.groupby("State", as_index=False)["Revenue"].sum()
+      .rename(columns={"State": "Abbrev"})
+      .merge(states[["Abbrev", "State", "Population_2023_M"]], on="Abbrev")
+)
+pop_k = by_state["Population_2023_M"] * 1000          # population in thousands
+by_state["Revenue per 1,000 residents"] = by_state["Revenue"] / pop_k
+ 
+fig_map = px.choropleth(
+    by_state, locations="Abbrev", locationmode="USA-states", scope="usa",
+    color="Revenue per 1,000 residents", hover_name="State",
+    color_continuous_scale="Blues",
+)
+fig_map.update_layout(margin=dict(l=0, r=0, t=50, b=0))
+style(fig_map, "Revenue per 1,000 residents (rates, not totals)")
+
 # ------------------------------------------------------------------ 6. LAYOUT
 # This code block creates three tabs for the charts:
 # Overview, Customers, and Data table.
@@ -184,7 +203,8 @@ with tab_overview:
     # TODO: add the bar chart and the map in a second row
 
 with tab_customers:
-    st.info("TODO: add the customer scatterplot here.")
+    # Wired in scatter chart (income vs. lifetime spend) and the segment slicer.
+    st.plotly_chart(fig_scatter)
 
 with tab_data:
     all_cols = list(df.columns)
