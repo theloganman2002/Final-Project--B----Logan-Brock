@@ -18,3 +18,6 @@ block while reading the cheat sheet.
 Performed an in-person progress check-in for class attendance.
 Added bar chart starter to dashboard.
 Added customer scatterplot starter to dashboard.
+Added choropleth map starter to dashboard.
+Wired customer scatterplot into the 'Customers' tab.
+Wired bar chart and choropleth map into the 'Overview' tab.

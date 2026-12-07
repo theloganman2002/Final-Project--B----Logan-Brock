@@ -201,11 +201,18 @@ with tab_overview:
     with right:
         st.plotly_chart(fig_mix)
     # TODO: add the bar chart and the map in a second row
+    under_left, under_right = st.columns(2)
+    with under_left:
+        st.plotly_chart(fig_bar)
+    with under_right:
+        st.plotly_chart(fig_map)
+
 
 with tab_customers:
     # Wired in scatter chart (income vs. lifetime spend) and the segment slicer.
     st.plotly_chart(fig_scatter)
 
+# ------------------------------------------------------------------ 10. MASTER TABLE w/ DOWNLOAD
 with tab_data:
     all_cols = list(df.columns)
     shown = st.multiselect("Columns to show", all_cols, default=all_cols, key="f_cols")
