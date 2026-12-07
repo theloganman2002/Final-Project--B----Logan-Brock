@@ -1,0 +1,164 @@
+"""
+Summit & Stream Outfitters - STARTER dashboard (course project).
+
+Run:  streamlit run app.py
+Works: sidebar slicers, KPI cards, weekly trend with event bands, stacked column, master table.
+TODO (yours): bar chart, scatter, choropleth, layout polish, your own ideas.
+Snippets for the TODO items are in the project instruction document.
+"""
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+st.set_page_config(page_title="Summit & Stream Dashboard", layout="wide")
+st.title("Summit & Stream Outfitters - Sales Dashboard")
+st.caption("Use the filters on the left. Every chart, KPI and the table update together.")
+
+# ------------------------------------------------------------------ 1. DATA
+# This code block is for caching the data load, 
+# grabbing the Excel file from the data folder, 
+# and reading all four sheets into separate DataFrames.
+from pathlib import Path
+
+DATA_FILE = Path(__file__).parent / "data" / "DataViz_Midterm_Synthetic_Dataset.xlsx"
+
+@st.cache_data                      # read the Excel file ONCE, not on every click
+def load_data():
+    sheets = pd.read_excel(
+        DATA_FILE,
+        sheet_name=["Transactions", "Customers", "State_Data", "Events"],
+        dtype={"FIPS": str},        # keep the leading zero in state codes
+    )
+    return (sheets["Transactions"], sheets["Customers"],
+            sheets["State_Data"], sheets["Events"])
+
+tx, customers, states, events = load_data()
+
+# ------------------------------------------------------------------ 2. SLICERS (sidebar)
+# This code block creates four multi-select slicers 
+# in the sidebar for Year, Region, Category, and Channel.
+st.sidebar.header("Filters")
+
+def slicer(label, series, key):
+    """Multi-select that starts with everything selected."""
+    options = sorted(series.dropna().unique().tolist())
+    return st.sidebar.multiselect(label, options, default=options, key=key)
+
+years      = slicer("Year", tx["Year"], "f_year")
+regions    = slicer("Region", tx["Region"], "f_region")
+categories = slicer("Category", tx["Category"], "f_category")
+channels   = slicer("Channel", tx["Channel"], "f_channel")
+
+def reset_filters():
+    for k in ("f_year", "f_region", "f_category", "f_channel"):
+        st.session_state.pop(k, None)   # widgets fall back to their defaults
+
+st.sidebar.button("Reset filters", on_click=reset_filters)
+
+# ------------------------------------------------------------------ 3. FILTER
+# This code block builds a mask for the four slicers 
+# and applies it to a new DataFrame.
+mask = (
+    tx["Year"].isin(years)
+    & tx["Region"].isin(regions)
+    & tx["Category"].isin(categories)
+    & tx["Channel"].isin(channels)
+)
+df = tx[mask]                       # every chart and the table use df
+
+if df.empty:                        # handle "nothing selected" gracefully
+    st.warning("No data for this combination of filters. Widen your selection.")
+    st.stop()
+
+# ------------------------------------------------------------------ 4. KPI CARDS
+# This code block computes five KPIs from the DataFrame
+# and displays them in a row.
+revenue = df["Revenue"].sum()
+profit = df["Profit"].sum()
+margin = profit / revenue if revenue else 0
+orders = len(df)
+return_rate = (df["Returned"] == "Yes").mean()
+
+k1, k2, k3, k4, k5 = st.columns(5)
+k1.metric("Revenue", f"${revenue:,.0f}")
+k2.metric("Profit", f"${profit:,.0f}")
+k3.metric("Profit margin", f"{margin:.1%}")
+k4.metric("Orders", f"{orders:,}")
+k5.metric("Return rate", f"{return_rate:.1%}")
+
+# ------------------------------------------------------------------ 5. CHARTS
+# This code block is for styling the charts 
+# and creating the weekly trend and stacked column charts.
+# colour-blind-safe palette (Okabe-Ito)
+PALETTE = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00"]
+
+def style(fig, title):
+    fig.update_layout(
+        title=dict(text=title, x=0, font=dict(size=16)),
+        template="simple_white", font=dict(size=13),
+        margin=dict(l=10, r=10, t=60, b=10),
+        legend=dict(orientation="h", y=1.12, title_text=""),
+    )
+    return fig
+
+# weekly revenue is easier to read than 1,000+ noisy daily points
+weekly = (df.set_index("Date")["Revenue"].resample("W").sum().reset_index())
+fig_trend = px.line(weekly, x="Date", y="Revenue", color_discrete_sequence=[PALETTE[0]])
+fig_trend.update_yaxes(title="Weekly revenue ($)", tickformat="$,.0f")
+fig_trend.update_xaxes(title="")
+
+# shade promotion / disruption windows from the Events sheet
+ev = events.copy()
+ev["Start"] = pd.to_datetime(ev["Start"])
+ev["End"] = pd.to_datetime(ev["End"])
+ev = ev[ev["Start"].dt.year.isin(years)]
+for _, e in ev.iterrows():
+    fig_trend.add_vrect(x0=e["Start"], x1=e["End"] + pd.Timedelta(days=1),
+                        fillcolor="#999999", opacity=0.15, line_width=0)
+
+style(fig_trend, "Weekly revenue (shaded = promotions / outage)")
+
+df = df.assign(YearQuarter=df["Year"].astype(str) + "-" + df["Quarter"])
+mix = df.groupby(["YearQuarter", "Category"], as_index=False)["Revenue"].sum()
+
+fig_mix = px.bar(
+    mix, x="YearQuarter", y="Revenue", color="Category", barmode="stack",
+    category_orders={"Category": ["Apparel", "Footwear", "Equipment",
+                                  "Accessories", "Nutrition"]},
+    color_discrete_sequence=PALETTE,
+)
+fig_mix.update_yaxes(title="Revenue ($)", tickformat="$,.0f")
+fig_mix.update_xaxes(title="")
+style(fig_mix, "Quarterly revenue by category")
+
+# TODO: fig_bar (snippet S10), fig_scatter (S11), fig_map (S12)
+
+# ------------------------------------------------------------------ 6. LAYOUT
+
+tab_overview, tab_customers, tab_data = st.tabs(["Overview", "Customers", "Data table"])
+
+with tab_overview:
+    left, right = st.columns(2)
+    with left:
+        st.plotly_chart(fig_trend)
+    with right:
+        st.plotly_chart(fig_mix)
+    # TODO: add the bar chart and the map in a second row
+
+with tab_customers:
+    st.info("TODO: add the customer scatterplot here.")
+
+with tab_data:
+    all_cols = list(df.columns)
+    shown = st.multiselect("Columns to show", all_cols, default=all_cols, key="f_cols")
+
+    table = df[shown].sort_values("Date", ascending=False) if "Date" in shown else df[shown]
+    st.write(f"{len(table):,} rows match the current filters")
+    st.dataframe(table, hide_index=True)
+
+    st.download_button(
+        "Download filtered data (CSV)",
+        data=table.to_csv(index=False).encode("utf-8"),
+        file_name="filtered_transactions.csv",
+        mime="text/csv",
+    )
