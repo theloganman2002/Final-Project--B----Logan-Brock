@@ -8,8 +8,13 @@ project folder.
 Ran the terminal commands to install the necessary
 python packages.
 Had an issue where files weren't being seen by the terminal.
-To solve the issue I had to adjust file paths due to .venv
+To solve the issue I had to adjust file paths due to '.venv'
 installing outside of the dashboard_starter_kit folder.
 
 Devlog 12/7/2026
 
+Added descriptive comments above each major code 
+block while reading the cheat sheet.
+Performed an in-person progress check-in for class attendance.
+Added bar chart starter to dashboard.
+Added customer scatterplot starter to dashboard.

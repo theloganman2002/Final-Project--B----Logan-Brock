@@ -56,7 +56,7 @@ def reset_filters():
 st.sidebar.button("Reset filters", on_click=reset_filters)
 
 # ------------------------------------------------------------------ 3. FILTER
-# This code block builds a mask for the four slicers 
+# This code block builds a mask (filter) for the four slicers 
 # and applies it to a new DataFrame.
 mask = (
     tx["Year"].isin(years)
@@ -132,9 +132,47 @@ fig_mix.update_xaxes(title="")
 style(fig_mix, "Quarterly revenue by category")
 
 # TODO: fig_bar (snippet S10), fig_scatter (S11), fig_map (S12)
+# ------------------------------------------------------------------ TODO (7/10): BAR CHART
+# This code block creates a sorted horizontal bar chart
+# of profit margin by subcategory.
+sub = df.groupby("Subcategory").agg(Revenue=("Revenue", "sum"), Profit=("Profit", "sum"))
+sub["Margin"] = sub["Profit"] / sub["Revenue"]
+sub = sub.sort_values("Margin").reset_index()          # sorted, not alphabetical
+overall = df["Profit"].sum() / df["Revenue"].sum()
+ 
+fig_bar = px.bar(sub, x="Margin", y="Subcategory", orientation="h",
+                 color_discrete_sequence=[PALETTE[0]],
+                 text=sub["Margin"].map("{:.0%}".format))
+fig_bar.add_vline(x=overall, line_dash="dash", line_color="#444444")   # overall average
+fig_bar.update_xaxes(title="Profit margin", tickformat=".0%", rangemode="tozero")
+fig_bar.update_yaxes(title="")
+style(fig_bar, "Profit margin by subcategory (dashed = overall)")
+
+# ------------------------------------------------------------------ TODO (8/11): SCATTER
+# Customers is a separate table: only Region (and Segment) can filter it.
+# This code block creates a scatterplot of 
+# lifetime spend vs. annual income by customer segment.
+seg_options = sorted(customers["Segment"].unique().tolist())
+segments = st.sidebar.multiselect("Customer segment", seg_options,
+                                  default=seg_options, key="f_segment")
+ 
+cust = customers[customers["Region"].isin(regions) & customers["Segment"].isin(segments)]
+ 
+fig_scatter = px.scatter(
+    cust, x="Annual_Income_K", y="Total_Spend", color="Segment",
+    opacity=0.45, log_x=True, log_y=True, color_discrete_sequence=PALETTE,
+    hover_data=["CustomerID", "Orders"],
+)
+fig_scatter.update_xaxes(title="Annual income ($ thousands, log scale)")
+fig_scatter.update_yaxes(title="Total spend ($, log scale)")
+style(fig_scatter, "Income vs. lifetime spend by segment")
+st.caption("Note: this chart responds to Region and Segment only "
+           "(the Customers table has no Category or Channel).")
 
 # ------------------------------------------------------------------ 6. LAYOUT
-
+# This code block creates three tabs for the charts:
+# Overview, Customers, and Data table.
+# It also displays the master table.
 tab_overview, tab_customers, tab_data = st.tabs(["Overview", "Customers", "Data table"])
 
 with tab_overview:
