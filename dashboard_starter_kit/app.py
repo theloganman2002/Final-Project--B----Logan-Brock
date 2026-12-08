@@ -142,10 +142,19 @@ overall = df["Profit"].sum() / df["Revenue"].sum()
 fig_bar = px.bar(sub, x="Margin", y="Subcategory", orientation="h",
                  color_discrete_sequence=[PALETTE[0]],
                  text=sub["Margin"].map("{:.0%}".format))
-fig_bar.add_vline(x=overall, line_dash="dash", line_color="#444444")   # overall average
+# Adjusted the color, thickness, and annotation 
+# of the dashed line for better adherence to Gestalt principles and visual clarity.
+fig_bar.add_vline(
+    x=overall, line_dash="dash", 
+    line_color=PALETTE[1], 
+    annotation_text="Overall Average",
+    annotation_position="bottom right",
+    line_width=2
+)   # overall average
 fig_bar.update_xaxes(title="Profit margin", tickformat=".0%", rangemode="tozero")
 fig_bar.update_yaxes(title="")
-style(fig_bar, "Profit margin by subcategory (dashed = overall)")
+# Adjusted the title since 'overall average' is now annotated on the chart.
+style(fig_bar, "Profit margin by subcategory (sorted)")
 
 # ------------------------------------------------------------------ TODO (8/11): SCATTER
 # Customers is a separate table: only Region (and Segment) can filter it.
@@ -159,14 +168,14 @@ cust = customers[customers["Region"].isin(regions) & customers["Segment"].isin(s
  
 fig_scatter = px.scatter(
     cust, x="Annual_Income_K", y="Total_Spend", color="Segment",
-    opacity=0.45, log_x=True, log_y=True, color_discrete_sequence=PALETTE,
+    opacity=0.45, log_x=True, log_y=True, 
+    # Changed the color sequence to improve contrast and visual distinction between segments.
+    color_discrete_sequence=[PALETTE[3], PALETTE[0], PALETTE[5]],
     hover_data=["CustomerID", "Orders"],
 )
 fig_scatter.update_xaxes(title="Annual income ($ thousands, log scale)")
 fig_scatter.update_yaxes(title="Total spend ($, log scale)")
 style(fig_scatter, "Income vs. lifetime spend by segment")
-# TODO: (update) st.caption("Note: this chart responds to Region and Segment only "
-           #"(the Customers table has no Category or Channel).")
 
 # Moved the reset button to be drawn after the customer segment filter, 
 # indicating that it resets all filters, including the new customer segment filter.
@@ -182,7 +191,7 @@ by_state = (
 )
 pop_k = by_state["Population_2023_M"] * 1000          # population in thousands
 by_state["Revenue per 1,000 residents"] = by_state["Revenue"] / pop_k
- 
+
 fig_map = px.choropleth(
     by_state, locations="Abbrev", locationmode="USA-states", scope="usa",
     color="Revenue per 1,000 residents", hover_name="State",
@@ -201,6 +210,7 @@ tab_overview, tab_customers, tab_data = st.tabs(["Overview", "Customers", "Data 
 with tab_overview:
     # Changed the layout to grid-style for more 
     # control over the chart sizes and arrangement.
+    # Also, the grid borders help to visually separate the charts.
     grid = st.grid(2, wrap=False, gap="xsmall", border=True)
     with grid.cell(column_span=1):
         st.plotly_chart(fig_bar, use_container_width=True, height=400)
@@ -223,7 +233,17 @@ with tab_overview:
 with tab_customers:
     # Wired in scatter chart (income vs. lifetime spend) 
     # along with it's segment slicer.
-    st.plotly_chart(fig_scatter)
+    # Added grid layout to the Customers tab for visual consistency.
+    # (with the Overview tab)
+    grid = st.grid(1, wrap=False, gap="xsmall", border=True)
+    with grid.cell(column_span="all"):
+        st.plotly_chart(fig_scatter)
+        # Moved the caption to the Customers tab to clarify that the chart responds 
+        # only to Region and Segment filters.
+        #   Moved the caption inside the grid cell to ensure it is 
+        #   visually associated with the scatter chart.
+        st.caption("Note: this chart responds to Region and Segment only "
+                "(the Customers table has no Category or Channel).")
 
 # ------------------------------------------------------------------ 10. MASTER TABLE w/ DOWNLOAD
 with tab_data:
