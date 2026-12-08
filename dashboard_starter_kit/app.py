@@ -199,18 +199,26 @@ style(fig_map, "Revenue per 1,000 residents (rates, not totals)")
 tab_overview, tab_customers, tab_data = st.tabs(["Overview", "Customers", "Data table"])
 
 with tab_overview:
-    left, right = st.columns(2)
-    with left:
-        st.plotly_chart(fig_trend)
-    with right:
-        st.plotly_chart(fig_mix)
-    # TODO: add the bar chart and the map in a second row
-    under_left, under_right = st.columns(2)
-    with under_left:
-        st.plotly_chart(fig_bar)
-    with under_right:
-        st.plotly_chart(fig_map)
+    # Changed the layout to grid-style for more 
+    # control over the chart sizes and arrangement.
+    grid = st.grid(2, wrap=False, gap="xsmall", border=True)
+    with grid.cell(column_span=1):
+        st.plotly_chart(fig_bar, use_container_width=True, height=400)
+    with grid.cell(column_span=1):
+        st.plotly_chart(fig_mix, use_container_width=True, width=500, height=400)
+    with grid.cell(column_span="all"):
+        st.plotly_chart(fig_trend, use_container_width=True, width=500, height=400)
+    with grid.cell(column_span="all"):
+        st.plotly_chart(fig_map, use_container_width=True, width=500, height=400)
 
+    # First grid attempt was too rigid, inefficient, 
+    # and didn't achieve the desired layout:
+    #grid_1 = st.grid(2, wrap=False, gap="xsmall", border=True)
+    #grid_1.plotly_chart(fig_bar, use_container_width=False, width=400, height=400)
+    #grid_2 = st.grid(1, wrap=False, gap="xsmall", border=True, vertical_alignment="center")
+    #grid_2.plotly_chart(fig_trend, use_container_width=True, height=400)
+    #grid_3 = st.grid(1, wrap=False, gap="xsmall", border=True)
+    #grid_3.plotly_chart(fig_map, use_container_width=True, height=400)
 
 with tab_customers:
     # Wired in scatter chart (income vs. lifetime spend) 

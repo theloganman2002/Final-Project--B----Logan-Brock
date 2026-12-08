@@ -2,24 +2,28 @@ Logan Brock
 
 Devlog 12/6/2026
 
-Unzipped the starter kit file into a new project folder.
-Created the devlog.md file and report folder inside of the
+*Unzipped the starter kit file into a new project folder.
+*Created the devlog.md file and report folder inside of the
 project folder.
-Ran the terminal commands to install the necessary
+*Ran the terminal commands to install the necessary
 python packages.
-Had an issue where files weren't being seen by the terminal.
-To solve the issue I had to adjust file paths due to '.venv'
+*Had an issue where files weren't being seen by the terminal.
+*To solve the issue I had to adjust file paths due to '.venv'
 installing outside of the dashboard_starter_kit folder.
 
 Devlog 12/7/2026
 
-Added descriptive comments above each major code 
+*Added descriptive comments above each major code 
 block while reading the cheat sheet.
-Performed an in-person progress check-in for class attendance.
-Added bar chart starter to dashboard.
-Added customer scatterplot starter to dashboard.
-Added choropleth map starter to dashboard.
-Wired customer scatterplot into the 'Customers' tab.
-Wired bar chart and choropleth map into the 'Overview' tab.
-Added the customer segment filter to the reset function.
-Moved the reset button to be drawn after the customer segment filter.
+*Performed an in-person progress check-in for class attendance.
+*Added bar chart starter to dashboard.
+*Added customer scatterplot starter to dashboard.
+*Added choropleth map starter to dashboard.
+*Wired customer scatterplot into the 'Customers' tab.
+*Wired bar chart and choropleth map into the 'Overview' tab.
+*Added the customer segment filter to the reset function.
+*Moved the reset button to be drawn after the customer segment filter.
+*Began experimenting with a new layout for the 
+'Overview' tab using the grid layout.
+*Spent a long while tweaking the grid until I achieved 
+the final result through trial and error.
