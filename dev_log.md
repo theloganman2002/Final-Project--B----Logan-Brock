@@ -25,5 +25,11 @@ block while reading the cheat sheet.
 *Moved the reset button to be drawn after the customer segment filter.
 *Began experimenting with a new layout for the 
 'Overview' tab using the grid layout.
+https://docs.streamlit.io/develop/api-reference/layout/st.grid
 *Spent a long while tweaking the grid until I achieved 
 the final result through trial and error.
+*Adjusted the color, thickness, and annotation 
+of the 'Overall Average' dashed line in the bar chart, as well as it's title,
+for better adherence to Gestalt principles and improved clarity.
+*Changed the color sequence of the customer scatterplot 
+to improve contrast and visual distinction between segments.
