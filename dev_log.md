@@ -21,3 +21,5 @@ Added customer scatterplot starter to dashboard.
 Added choropleth map starter to dashboard.
 Wired customer scatterplot into the 'Customers' tab.
 Wired bar chart and choropleth map into the 'Overview' tab.
+Added the customer segment filter to the reset function.
+Moved the reset button to be drawn after the customer segment filter.

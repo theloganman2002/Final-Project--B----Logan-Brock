@@ -50,10 +50,9 @@ categories = slicer("Category", tx["Category"], "f_category")
 channels   = slicer("Channel", tx["Channel"], "f_channel")
 
 def reset_filters():
-    for k in ("f_year", "f_region", "f_category", "f_channel"):
+    # Added the customer segment filter to the reset function.
+    for k in ("f_year", "f_region", "f_category", "f_channel", "f_segment"):
         st.session_state.pop(k, None)   # widgets fall back to their defaults
-
-st.sidebar.button("Reset filters", on_click=reset_filters)
 
 # ------------------------------------------------------------------ 3. FILTER
 # This code block builds a mask (filter) for the four slicers 
@@ -166,8 +165,12 @@ fig_scatter = px.scatter(
 fig_scatter.update_xaxes(title="Annual income ($ thousands, log scale)")
 fig_scatter.update_yaxes(title="Total spend ($, log scale)")
 style(fig_scatter, "Income vs. lifetime spend by segment")
-st.caption("Note: this chart responds to Region and Segment only "
-           "(the Customers table has no Category or Channel).")
+# TODO: (update) st.caption("Note: this chart responds to Region and Segment only "
+           #"(the Customers table has no Category or Channel).")
+
+# Moved the reset button to be drawn after the customer segment filter, 
+# indicating that it resets all filters, including the new customer segment filter.
+st.sidebar.button("Reset filters", on_click=reset_filters)
 
 # ------------------------------------------------------------------ TODO (9/12): CHOROPLETH MAP
 # This code block creates a choropleth map 
@@ -191,7 +194,8 @@ style(fig_map, "Revenue per 1,000 residents (rates, not totals)")
 # ------------------------------------------------------------------ 6. LAYOUT
 # This code block creates three tabs for the charts:
 # Overview, Customers, and Data table.
-# It also displays the master table.
+# It also wires in all of the charts and displays the master 
+# table as well as a download button in the Data tab.
 tab_overview, tab_customers, tab_data = st.tabs(["Overview", "Customers", "Data table"])
 
 with tab_overview:
@@ -209,7 +213,8 @@ with tab_overview:
 
 
 with tab_customers:
-    # Wired in scatter chart (income vs. lifetime spend) and the segment slicer.
+    # Wired in scatter chart (income vs. lifetime spend) 
+    # along with it's segment slicer.
     st.plotly_chart(fig_scatter)
 
 # ------------------------------------------------------------------ 10. MASTER TABLE w/ DOWNLOAD
