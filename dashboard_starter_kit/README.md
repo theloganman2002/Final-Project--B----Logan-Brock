@@ -1,30 +1,42 @@
-# Summit & Stream Dashboard - Starter Kit
+# Summit & Stream Dashboard - Logan Brock
 
-A partly finished Streamlit dashboard for the course dashboard project.
+A finished Streamlit dashboard for the course dashboard project.
 
-## What already works
-- Sidebar slicers (Year, Region, Category, Channel) with a Reset button
-- KPI cards (Revenue, Profit, Margin, Orders, Return rate)
-- Weekly revenue line chart with shaded promotion/outage windows
-- Quarterly stacked column by category
-- Master table with column picker and CSV download
+## What it does
+The app functions as a hub for various visualizations of a large synthetic dataset, designed to help regional sales managers explore sales performance and customer data.
+The filters, found in a togglable tab in the top left, allow for interactive live adjustments to what data is being visualized in each chart.
+All charts update live, simultaneously, based on slicers that drive the filters' functionality.
+The filters can be reset by clicking or tapping the 'Reset filters' button at the bottom of the filters tab.
+There are three main tabs in the center: 'Overview', 'Customers', and 'Data table'.
+The 'Overview' tab displays four charts: a bar chart, a stacked column chart, a trend line chart, and a choropleth map chart.
+The 'Customers' tab displays a scatterplot chart which responds to the Region and Customer Segment filters independently of the other transaction-based filters.
+The 'Data table' tab displays the filtered transaction data and allows the user to independently choose which columns are displayed.
+After filtering the data table, the resulting table can be exported via the 'Download as CSV' button.
 
-## What you must build
-Bar chart, customer scatterplot, choropleth map, a clean layout, and your own improvements.
-See the snippet library in the project instruction document.
+## Dashboard preview:
+![
+    Overview tab (at 67% zoom)
+](image.png)
 
-## Run it
-```
-python -m venv .venv
-# Windows:  .venv\Scripts\Activate.ps1      macOS/Linux:  source .venv/bin/activate
-pip install -r requirements.txt
+## How to run it
+Install the required packages:
+
+python -m pip install -r requirements.txt
+
+Then run the dashboard:
+
 streamlit run app.py
-```
-The app opens at http://localhost:8501. Stop it with Ctrl + C.
+
+(The app opens at http://localhost:8501. Stop it with Ctrl + C.)
 
 ## Files
 - `app.py` - the dashboard (start here)
-- `requirements.txt` - packages to install
+- `requirements.txt` - prerequisite packages
 - `data/DataViz_Midterm_Synthetic_Dataset.xlsx` - the dataset (do not edit)
 
-Replace this README with your own (what it does, how to run it, screenshots, limitations).
+## Limitations
+Filters in the 'Overview' tab affect all linked transaction-based visualizations simultaneously.
+Therefore, individual Overview charts cannot currently be filtered independently.
+The 'Reset filters' does not update the filter labels visually to match the reset that occurred on the backend, which may cause confusion.
+
+(add screenshots)

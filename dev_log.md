@@ -33,3 +33,5 @@ of the 'Overall Average' dashed line in the bar chart, as well as it's title,
 for better adherence to Gestalt principles and improved clarity.
 *Changed the color sequence of the customer scatterplot 
 to improve contrast and visual distinction between segments.
+https://docs.streamlit.io/develop/api-reference/charts/st.scatter_chart
+*Moved scatterplot disclaimer caption into the grid cell
