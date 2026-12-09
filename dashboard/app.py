@@ -39,6 +39,7 @@ def slicer(label, series, key):
 years      = slicer("Year", tx["Year"], "f_year")
 regions    = slicer("Region", tx["Region"], "f_region")
 categories = slicer("Category", tx["Category"], "f_category")
+subcategories = slicer("Subcategory", tx["Subcategory"], "f_subcategory")
 channels   = slicer("Channel", tx["Channel"], "f_channel")
 
 def reset_filters():
@@ -54,6 +55,7 @@ mask = (
     & tx["Region"].isin(regions)
     & tx["Category"].isin(categories)
     & tx["Channel"].isin(channels)
+    & tx["Subcategory"].isin(subcategories)
 )
 df = tx[mask]                       # every chart and the table use df
 

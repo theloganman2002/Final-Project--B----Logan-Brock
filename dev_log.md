@@ -44,3 +44,4 @@ https://plotly.com/python/legend/#legend-positioning
 *Added screenshot of dashboard to README
 *Changed folder name from 'dashboard_starter_kit' to 'dashboard'
 *Tested a fresh clone from GitHub, success!
+*Added a slicer for subcategory
