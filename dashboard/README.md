@@ -19,11 +19,11 @@ After filtering the data table, the resulting table can be exported via the 'Dow
 ## How to run it
 Install the required packages:
 
-python -m pip install -r requirements.txt
+python -m pip install -r dashboard\requirements.txt
 
 Then run the dashboard:
 
-streamlit run app.py
+streamlit run dashboard\app.py
 
 (The app opens at http://localhost:8501. Stop it with Ctrl + C.)
 
