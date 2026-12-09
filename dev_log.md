@@ -35,3 +35,10 @@ for better adherence to Gestalt principles and improved clarity.
 to improve contrast and visual distinction between segments.
 https://docs.streamlit.io/develop/api-reference/charts/st.scatter_chart
 *Moved scatterplot disclaimer caption into the grid cell
+
+Devlog 12/8/2026
+
+*Rewrote the README to reflect the uniqueness of my dashboard.
+*Changed legend configuration on the stacked column chart and customer scatterplot chart to decrease visual clutter and improve readability.
+https://plotly.com/python/legend/#legend-positioning
+*Added screenshot of dashboard to README

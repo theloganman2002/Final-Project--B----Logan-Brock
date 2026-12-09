@@ -1,11 +1,3 @@
-"""
-Summit & Stream Outfitters - STARTER dashboard (course project).
-
-Run:  streamlit run app.py
-Works: sidebar slicers, KPI cards, weekly trend with event bands, stacked column, master table.
-TODO (yours): bar chart, scatter, choropleth, layout polish, your own ideas.
-Snippets for the TODO items are in the project instruction document.
-"""
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -88,6 +80,7 @@ k5.metric("Return rate", f"{return_rate:.1%}")
 # ------------------------------------------------------------------ 5. CHARTS
 # This code block is for styling the charts 
 # and creating the weekly trend and stacked column charts.
+
 # colour-blind-safe palette (Okabe-Ito)
 PALETTE = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00"]
 
@@ -129,8 +122,12 @@ fig_mix = px.bar(
 fig_mix.update_yaxes(title="Revenue ($)", tickformat="$,.0f")
 fig_mix.update_xaxes(title="")
 style(fig_mix, "Quarterly revenue by category")
+# Using overrides to adjust the chart legend to lower visual clutter:
+fig_mix.update_layout(legend_title_text="Categories")
+fig_mix.update_layout(legend=
+                      dict(orientation="v", x=-0.5, y=-0.2, yanchor="bottom")
+                      )
 
-# TODO: fig_bar (snippet S10), fig_scatter (S11), fig_map (S12)
 # ------------------------------------------------------------------ TODO (7/10): BAR CHART
 # This code block creates a sorted horizontal bar chart
 # of profit margin by subcategory.
@@ -176,7 +173,10 @@ fig_scatter = px.scatter(
 fig_scatter.update_xaxes(title="Annual income ($ thousands, log scale)")
 fig_scatter.update_yaxes(title="Total spend ($, log scale)")
 style(fig_scatter, "Income vs. lifetime spend by segment")
-
+# Using overrides to adjust the chart legend to lower visual clutter:
+fig_scatter.update_layout(legend=
+                      dict(orientation="h", x=0.5, y=1.12, yanchor="top")
+                      )
 # Moved the reset button to be drawn after the customer segment filter, 
 # indicating that it resets all filters, including the new customer segment filter.
 st.sidebar.button("Reset filters", on_click=reset_filters)
@@ -213,13 +213,13 @@ with tab_overview:
     # Also, the grid borders help to visually separate the charts.
     grid = st.grid(2, wrap=False, gap="xsmall", border=True)
     with grid.cell(column_span=1):
-        st.plotly_chart(fig_bar, use_container_width=True, height=400)
+        st.plotly_chart(fig_bar, use_container_width=True)
     with grid.cell(column_span=1):
-        st.plotly_chart(fig_mix, use_container_width=True, width=500, height=400)
+        st.plotly_chart(fig_mix, use_container_width=True)
     with grid.cell(column_span="all"):
-        st.plotly_chart(fig_trend, use_container_width=True, width=500, height=400)
+        st.plotly_chart(fig_trend, use_container_width=True)
     with grid.cell(column_span="all"):
-        st.plotly_chart(fig_map, use_container_width=True, width=500, height=400)
+        st.plotly_chart(fig_map, use_container_width=True)
 
     # First grid attempt was too rigid, inefficient, 
     # and didn't achieve the desired layout:
