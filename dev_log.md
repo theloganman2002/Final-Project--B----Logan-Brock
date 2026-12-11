@@ -31,17 +31,21 @@ the final result through trial and error.
 *Adjusted the color, thickness, and annotation 
 of the 'Overall Average' dashed line in the bar chart, as well as it's title,
 for better adherence to Gestalt principles and improved clarity.
-*Changed the color sequence of the customer scatterplot 
+*Changed the color sequence of the customer scatterplot
 to improve contrast and visual distinction between segments.
 https://docs.streamlit.io/develop/api-reference/charts/st.scatter_chart
-*Moved scatterplot disclaimer caption into the grid cell
+*Moved scatterplot disclaimer caption into the grid cell.
 
 Devlog 12/8/2026
 
 *Rewrote the README to reflect the uniqueness of my dashboard.
 *Changed legend configuration on the stacked column chart and customer scatterplot chart to decrease visual clutter and improve readability.
 https://plotly.com/python/legend/#legend-positioning
-*Added screenshot of dashboard to README
-*Changed folder name from 'dashboard_starter_kit' to 'dashboard'
+*Added screenshot of dashboard to README.
+*Changed folder name from 'dashboard_starter_kit' to 'dashboard'.
 *Tested a fresh clone from GitHub, success!
-*Added a slicer for subcategory
+*Added a slicer for subcategory.
+*Added a filter_map function that returns a dictionary that is used by
+the updated reset_filters function for intended reset behavior.
+*Moved reset filter button to be drawn before warning message.
+*Moved customer segment filter to be drawn before reset button.

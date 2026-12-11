@@ -35,6 +35,3 @@ streamlit run dashboard\app.py
 ## Limitations
 Filters in the 'Overview' tab affect all linked transaction-based visualizations simultaneously.
 Therefore, individual Overview charts cannot currently be filtered independently.
-The 'Reset filters' does not update the filter labels visually to match the reset that occurred on the backend, which may cause confusion.
-
-(add screenshots)
