@@ -42,10 +42,25 @@ categories = slicer("Category", tx["Category"], "f_category")
 subcategories = slicer("Subcategory", tx["Subcategory"], "f_subcategory")
 channels   = slicer("Channel", tx["Channel"], "f_channel")
 
+# Added a filter map function to return a dictionary of the current filter selections.
+# (other than the customer segment filter, which is handled separately)
+def filter_map():
+    """Returns a dict of the current filter selections."""
+    return {
+        "f_year": "Year",
+        "f_region": "Region",
+        "f_category": "Category",
+        "f_subcategory": "Subcategory",
+        "f_channel": "Channel",
+    }
+
 def reset_filters():
     # Added the customer segment filter to the reset function.
-    for k in ("f_year", "f_region", "f_category", "f_channel", "f_segment"):
-        st.session_state.pop(k, None)   # widgets fall back to their defaults
+    for k, column in filter_map().items():
+        # explicitly setting widget state to all available options:
+        st.session_state[k] = sorted(tx[column].dropna().unique().tolist())
+      # reset customer segment filter:
+    st.session_state["f_segment"] = sorted(customers["Segment"].dropna().unique().tolist())
 
 # ------------------------------------------------------------------ 3. FILTER
 # This code block builds a mask (filter) for the four slicers 
@@ -58,6 +73,19 @@ mask = (
     & tx["Subcategory"].isin(subcategories)
 )
 df = tx[mask]                       # every chart and the table use df
+
+# Moved the customer segment filter to be drawn after the other filters,
+seg_options = sorted(customers["Segment"].unique().tolist())
+segments = st.sidebar.multiselect("Customer segment", seg_options,
+                                  default=seg_options, key="f_segment")
+ 
+cust = customers[customers["Region"].isin(regions) & customers["Segment"].isin(segments)]
+
+# Moved the reset button to be drawn after the customer segment filter, 
+# indicating that it resets all filters, including the new customer segment filter.
+# Moved the reset button again, this time to be drown before the "No data" warning, 
+# so that the user can reset filters even when no data is returned.
+st.sidebar.button("Reset filters", on_click=reset_filters)
 
 if df.empty:                        # handle "nothing selected" gracefully
     st.warning("No data for this combination of filters. Widen your selection.")
@@ -159,12 +187,7 @@ style(fig_bar, "Profit margin by subcategory (sorted)")
 # Customers is a separate table: only Region (and Segment) can filter it.
 # This code block creates a scatterplot of 
 # lifetime spend vs. annual income by customer segment.
-seg_options = sorted(customers["Segment"].unique().tolist())
-segments = st.sidebar.multiselect("Customer segment", seg_options,
-                                  default=seg_options, key="f_segment")
- 
-cust = customers[customers["Region"].isin(regions) & customers["Segment"].isin(segments)]
- 
+
 fig_scatter = px.scatter(
     cust, x="Annual_Income_K", y="Total_Spend", color="Segment",
     opacity=0.45, log_x=True, log_y=True, 
@@ -179,9 +202,6 @@ style(fig_scatter, "Income vs. lifetime spend by segment")
 fig_scatter.update_layout(legend=
                       dict(orientation="h", x=0.5, y=1.12, yanchor="top")
                       )
-# Moved the reset button to be drawn after the customer segment filter, 
-# indicating that it resets all filters, including the new customer segment filter.
-st.sidebar.button("Reset filters", on_click=reset_filters)
 
 # ------------------------------------------------------------------ TODO (9/12): CHOROPLETH MAP
 # This code block creates a choropleth map 
